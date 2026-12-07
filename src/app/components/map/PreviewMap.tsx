@@ -146,8 +146,10 @@ const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
       currentCenter[1] !== center[1] ||
       currentZoom !== zoom
     ) {
-      mapInstance.current.setCenter(center);
-      mapInstance.current.setZoom(zoom);
+      // Centre et zoom en un seul mouvement : en deux temps (setCenter puis
+      // setZoom), Mapbox recentrait d'abord au zoom 1 où la latitude est bridée,
+      // et la carte se retrouvait des centaines de km à côté du tracé.
+      mapInstance.current.jumpTo({ center, zoom });
     }
   }, [center, zoom]);
 

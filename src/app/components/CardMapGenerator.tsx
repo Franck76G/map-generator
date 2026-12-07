@@ -34,7 +34,7 @@ const CardMap = () => {
   });
   const [showGrid, setShowGrid] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedStyle, setSelectedStyle] = useState<string>("minimaliste");
+  const [selectedStyle, setSelectedStyle] = useState<string>("monochrome");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("svg");
   const [lineWidth, setLineWidth] = useState(2);
 
