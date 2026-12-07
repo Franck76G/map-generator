@@ -31,6 +31,9 @@ export const RouteLayer = ({
   lineWidth,
 }: RouteLayerProps) => {
   const markers = useRef<mapboxgl.Marker[]>([]);
+  // Dernière épaisseur choisie, lue quand le tracé est (re)créé
+  const lineWidthRef = useRef(lineWidth);
+  lineWidthRef.current = lineWidth;
 
   useEffect(() => {
     if (!gpxGeoJson?.features?.length || !map || !isMapReady) return;
@@ -56,6 +59,8 @@ export const RouteLayer = ({
 
         // Supprimer l'ancien tracé
         removeExistingLayers();
+
+        const lineWidth = lineWidthRef.current;
 
         // Récupérer la couleur du style
         const traceColor =
@@ -143,7 +148,24 @@ export const RouteLayer = ({
       markers.current.forEach((marker) => marker.remove());
       removeExistingLayers();
     };
-  }, [map, gpxGeoJson, selectedStyle, isMapReady, lineWidth]);
+  }, [map, gpxGeoJson, selectedStyle, isMapReady]);
+
+  // Le curseur d'épaisseur envoie une valeur à chaque cran : on modifie
+  // seulement l'épaisseur au lieu de supprimer et recréer tout le tracé.
+  useEffect(() => {
+    if (!map || !isMapReady) return;
+    try {
+      if (map.isStyleLoaded() && map.getLayer("route")) {
+        map.setPaintProperty("route", "line-width", lineWidth);
+      }
+    } catch {
+      // Style en cours de chargement : le tracé sera recréé avec la bonne
+      // épaisseur à la fin du chargement
+    }
+    markers.current.forEach((marker) => {
+      marker.getElement().style.borderWidth = `${lineWidth * 0.75}px`;
+    });
+  }, [map, isMapReady, lineWidth]);
 
   return null;
 };
