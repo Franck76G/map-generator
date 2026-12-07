@@ -8,25 +8,18 @@ interface RouteLayerProps {
   map: mapboxgl.Map;
   gpxGeoJson: GeoJson | null;
   selectedStyle: string;
-  isExport: boolean;
   isMapReady: boolean;
   lineWidth: number;
 }
 
-const createCustomMarker = (
-  color: string,
-  isExport: boolean,
-  lineWidth: number
-) => {
+const createCustomMarker = (color: string, lineWidth: number) => {
   const el = document.createElement("div");
   el.className = "custom-marker";
   el.style.width = "13px";
   el.style.height = "13px";
   el.style.borderRadius = "50%";
   el.style.backgroundColor = "white";
-  el.style.border = `${
-    isExport ? lineWidth * 4.77 * 0.75 : lineWidth * 0.75
-  }px solid ${color}`;
+  el.style.border = `${lineWidth * 0.75}px solid ${color}`;
   return el;
 };
 
@@ -34,7 +27,6 @@ export const RouteLayer = ({
   map,
   gpxGeoJson,
   selectedStyle,
-  isExport,
   isMapReady,
   lineWidth,
 }: RouteLayerProps) => {
@@ -86,7 +78,7 @@ export const RouteLayer = ({
           },
           paint: {
             "line-color": traceColor,
-            "line-width": isExport ? lineWidth * 4.77 : lineWidth,
+            "line-width": lineWidth,
           },
         });
 
@@ -105,14 +97,14 @@ export const RouteLayer = ({
           ];
 
           const startMarker = new mapboxgl.Marker({
-            element: createCustomMarker(traceColor, isExport, lineWidth),
+            element: createCustomMarker(traceColor, lineWidth),
             scale: 1,
           })
             .setLngLat(startPoint)
             .addTo(map);
 
           const endMarker = new mapboxgl.Marker({
-            element: createCustomMarker(traceColor, isExport, lineWidth),
+            element: createCustomMarker(traceColor, lineWidth),
             scale: 1,
           })
             .setLngLat(endPoint)
@@ -151,7 +143,7 @@ export const RouteLayer = ({
       markers.current.forEach((marker) => marker.remove());
       removeExistingLayers();
     };
-  }, [map, gpxGeoJson, selectedStyle, isExport, isMapReady, lineWidth]);
+  }, [map, gpxGeoJson, selectedStyle, isMapReady, lineWidth]);
 
   return null;
 };

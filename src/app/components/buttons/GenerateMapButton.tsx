@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { GeoJson } from "../../utils/gpx";
 import mapboxgl, { Style as MapboxStyle } from "mapbox-gl";
+import { createCustomStyle } from "../../hooks/map/useMapStyle";
 import { MAP_STYLES } from "../inputs/ColorSelector";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
@@ -11,8 +12,6 @@ interface GenerateMapButtonProps {
   center: [number, number];
   zoom: number;
   gpxGeoJson: GeoJson | null;
-  isLoading?: boolean;
-  onClick: () => void;
   exportFormat: ExportFormat;
   lineWidth: number;
   elevationData?: {
@@ -54,8 +53,6 @@ const GenerateMapButton = ({
   center,
   zoom,
   gpxGeoJson,
-  isLoading = false,
-  onClick,
   exportFormat,
   lineWidth,
   elevationData,
@@ -69,9 +66,6 @@ const GenerateMapButton = ({
     if (exportInProgress.current) return;
     exportInProgress.current = true;
     setIsExporting(true);
-
-    // Appeler la fonction onClick pour toute logique supplémentaire
-    onClick();
 
     // Créer un élément de chargement
     const loadingElement = document.createElement("div");
@@ -257,23 +251,6 @@ const GenerateMapButton = ({
         }
       }
     );
-  };
-
-  const createCustomStyle = (backgroundColor: string): MapboxStyle => {
-    const version = 8 as const;
-    return {
-      version,
-      sources: {},
-      layers: [
-        {
-          id: "background",
-          type: "background",
-          paint: {
-            "background-color": backgroundColor,
-          },
-        },
-      ],
-    };
   };
 
   const generateMapForStyle = async (
@@ -535,9 +512,9 @@ const GenerateMapButton = ({
     <button
       onClick={handleGenerateMap}
       className="mb-4 w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed"
-      disabled={isLoading || isExporting || !gpxGeoJson}
+      disabled={isExporting || !gpxGeoJson}
     >
-      {isLoading || isExporting ? (
+      {isExporting ? (
         <span className="flex items-center justify-center">
           <svg
             className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"

@@ -13,15 +13,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
 }) => {
   const handleDirectionClick = (
     direction: "up" | "down" | "left" | "right"
-  ) => {
-    console.log(`Direction button clicked: ${direction}`);
-    try {
-      onMove(direction);
-      console.log(`onMove called successfully with direction: ${direction}`);
-    } catch (error) {
-      console.error(`Error in handleDirectionClick: ${error}`);
-    }
-  };
+  ) => onMove(direction);
 
   return (
     <div className="flex gap-4 mb-4">

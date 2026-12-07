@@ -49,8 +49,6 @@ export const parseGpxFile = async (file: File): Promise<GeoJson> => {
       throw new Error("Aucun point de trace valide trouvé");
     }
 
-    console.log(`Points de trace extraits: ${routePoints.length}`);
-
     return {
       type: "FeatureCollection",
       features: [
