@@ -33,9 +33,6 @@ const CitySearch = ({ onCitySelect }: CitySearchProps) => {
       if (data.features && data.features.length > 0) {
         const [lng, lat] = data.features[0].center;
         onCitySelect([lng, lat]);
-
-        const placeName = data.features[0].place_name;
-        console.log(`Ville trouvée: ${placeName}`);
       } else {
         setError("Aucune ville trouvée avec ce nom");
       }

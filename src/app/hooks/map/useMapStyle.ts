@@ -14,7 +14,8 @@ interface CustomStyle extends Omit<Style, "version" | "sources" | "layers"> {
   }>;
 }
 
-const createCustomStyle = (backgroundColor: string): CustomStyle => ({
+// Style « Solitaire » : un simple fond uni, sans aucun élément de carte
+export const createCustomStyle = (backgroundColor: string): CustomStyle => ({
   version: 8,
   sources: {},
   layers: [

@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Générateur de carte
 
-## Getting Started
+Application web qui transforme le fichier `.gpx` d'une course en carte imprimable.
+On importe le tracé, on choisit le cadrage et l'épaisseur du trait, puis on télécharge
+un ZIP contenant la carte dans les 4 styles (Vintage, Azuré, Minimaliste, Solitaire)
+au format A3 300 dpi (3508×4961 px), en SVG, PNG ou JPEG, avec les profils altimétriques.
 
-First, run the development server:
+## Installation
+
+Le projet utilise **pnpm** (c'est aussi ce qu'utilise Vercel via `pnpm-lock.yaml`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Créer un fichier `.env.local` à la racine avec le token Mapbox public (`pk.…`) du compte
+qui possède les styles `pyr25` :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_MAPBOX_TOKEN=pk.xxxxx
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Commandes
 
-## Learn More
+```bash
+pnpm dev     # serveur de développement sur http://localhost:3000
+pnpm build   # build de production (à lancer avant de publier)
+pnpm lint    # vérification du code
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Organisation du code
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app/components/CardMapGenerator.tsx` : page principale (état de la carte, panneaux)
+- `src/app/components/map/` : aperçu Mapbox, tracé, grille, profil altimétrique
+- `src/app/services/mapExport.ts` : génération des images haute résolution et du ZIP
+- `src/app/components/inputs/ColorSelector.tsx` : liste des styles (`MAP_STYLES`)
+- `src/app/utils/gpx.ts` : lecture du fichier GPX
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Déploiement
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le site est déployé par Vercel à chaque fusion dans `main`. Chaque pull request
+génère une prévisualisation Vercel pour tester avant de publier.

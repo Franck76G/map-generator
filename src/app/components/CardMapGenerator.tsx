@@ -23,7 +23,7 @@ interface MapState {
   } | null;
 }
 
-const CardMap = () => {
+const CardMapGenerator = () => {
   // États
   const [mapState, setMapState] = useState<MapState>({
     center: [0, 0],
@@ -33,8 +33,7 @@ const CardMap = () => {
     elevationData: null,
   });
   const [showGrid, setShowGrid] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedStyle, setSelectedStyle] = useState<string>("minimaliste");
+  const [selectedStyle, setSelectedStyle] = useState<string>("monochrome");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("svg");
   const [lineWidth, setLineWidth] = useState(2);
 
@@ -105,14 +104,10 @@ const CardMap = () => {
   }, []);
 
   const handleMove = (direction: "up" | "down" | "left" | "right") => {
-    console.log(`handleMove called with direction: ${direction}`);
-    console.log(`Current mapState:`, mapState);
-
     // Ajustement du pas en fonction du zoom
     // Plus le zoom est élevé, plus le pas est petit
     const baseStep = 0.1;
     const step = baseStep / Math.pow(1.5, mapState.zoom - 1);
-    console.log(`Calculated step: ${step}`);
 
     setMapState((prev) => {
       const [lng, lat] = prev.center;
@@ -133,7 +128,6 @@ const CardMap = () => {
           break;
       }
 
-      console.log(`New mapState:`, newState);
       return newState;
     });
   };
@@ -147,11 +141,6 @@ const CardMap = () => {
 
   const handleBackgroundChange = useCallback((color: string) => {
     setMapState((prev) => ({ ...prev, backgroundColor: color }));
-  }, []);
-
-  const handleGenerateMap = useCallback(() => {
-    setIsGenerating(true);
-    setTimeout(() => setIsGenerating(false), 3000);
   }, []);
 
   const handleCitySelect = useCallback((newCenter: [number, number]) => {
@@ -255,11 +244,9 @@ const CardMap = () => {
             />
 
             <GenerateMapButton
-              onClick={handleGenerateMap}
               center={center}
               zoom={zoom}
               gpxGeoJson={geoJson}
-              isLoading={isGenerating}
               exportFormat={exportFormat}
               lineWidth={lineWidth}
               elevationData={elevationData}
@@ -271,4 +258,4 @@ const CardMap = () => {
   );
 };
 
-export default CardMap;
+export default CardMapGenerator;

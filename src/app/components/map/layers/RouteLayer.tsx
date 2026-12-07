@@ -8,25 +8,18 @@ interface RouteLayerProps {
   map: mapboxgl.Map;
   gpxGeoJson: GeoJson | null;
   selectedStyle: string;
-  isExport: boolean;
   isMapReady: boolean;
   lineWidth: number;
 }
 
-const createCustomMarker = (
-  color: string,
-  isExport: boolean,
-  lineWidth: number
-) => {
+const createCustomMarker = (color: string, lineWidth: number) => {
   const el = document.createElement("div");
   el.className = "custom-marker";
   el.style.width = "13px";
   el.style.height = "13px";
   el.style.borderRadius = "50%";
   el.style.backgroundColor = "white";
-  el.style.border = `${
-    isExport ? lineWidth * 4.77 * 0.75 : lineWidth * 0.75
-  }px solid ${color}`;
+  el.style.border = `${lineWidth * 0.75}px solid ${color}`;
   return el;
 };
 
@@ -34,11 +27,13 @@ export const RouteLayer = ({
   map,
   gpxGeoJson,
   selectedStyle,
-  isExport,
   isMapReady,
   lineWidth,
 }: RouteLayerProps) => {
   const markers = useRef<mapboxgl.Marker[]>([]);
+  // Dernière épaisseur choisie, lue quand le tracé est (re)créé
+  const lineWidthRef = useRef(lineWidth);
+  lineWidthRef.current = lineWidth;
 
   useEffect(() => {
     if (!gpxGeoJson?.features?.length || !map || !isMapReady) return;
@@ -65,6 +60,8 @@ export const RouteLayer = ({
         // Supprimer l'ancien tracé
         removeExistingLayers();
 
+        const lineWidth = lineWidthRef.current;
+
         // Récupérer la couleur du style
         const traceColor =
           MAP_STYLES.find((s) => s.id === selectedStyle)?.traceColor ||
@@ -86,7 +83,7 @@ export const RouteLayer = ({
           },
           paint: {
             "line-color": traceColor,
-            "line-width": isExport ? lineWidth * 4.77 : lineWidth,
+            "line-width": lineWidth,
           },
         });
 
@@ -105,14 +102,14 @@ export const RouteLayer = ({
           ];
 
           const startMarker = new mapboxgl.Marker({
-            element: createCustomMarker(traceColor, isExport, lineWidth),
+            element: createCustomMarker(traceColor, lineWidth),
             scale: 1,
           })
             .setLngLat(startPoint)
             .addTo(map);
 
           const endMarker = new mapboxgl.Marker({
-            element: createCustomMarker(traceColor, isExport, lineWidth),
+            element: createCustomMarker(traceColor, lineWidth),
             scale: 1,
           })
             .setLngLat(endPoint)
@@ -151,7 +148,24 @@ export const RouteLayer = ({
       markers.current.forEach((marker) => marker.remove());
       removeExistingLayers();
     };
-  }, [map, gpxGeoJson, selectedStyle, isExport, isMapReady, lineWidth]);
+  }, [map, gpxGeoJson, selectedStyle, isMapReady]);
+
+  // Le curseur d'épaisseur envoie une valeur à chaque cran : on modifie
+  // seulement l'épaisseur au lieu de supprimer et recréer tout le tracé.
+  useEffect(() => {
+    if (!map || !isMapReady) return;
+    try {
+      if (map.isStyleLoaded() && map.getLayer("route")) {
+        map.setPaintProperty("route", "line-width", lineWidth);
+      }
+    } catch {
+      // Style en cours de chargement : le tracé sera recréé avec la bonne
+      // épaisseur à la fin du chargement
+    }
+    markers.current.forEach((marker) => {
+      marker.getElement().style.borderWidth = `${lineWidth * 0.75}px`;
+    });
+  }, [map, isMapReady, lineWidth]);
 
   return null;
 };

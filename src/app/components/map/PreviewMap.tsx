@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, forwardRef } from "react";
+import React, { useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
@@ -17,8 +17,6 @@ interface PreviewMapProps {
   zoom: number;
   showGrid?: boolean;
   selectedStyle: string;
-  isExport?: boolean;
-  onMapLoad?: () => void;
   lineWidth: number;
   elevationData?: {
     elevation: number[];
@@ -26,22 +24,18 @@ interface PreviewMapProps {
   } | null;
   onViewChange?: (center: [number, number], zoom: number) => void;
 }
-// Type pour le style personnalisé
 
-const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
-  const {
-    center,
-    zoom,
-    selectedStyle,
-    backgroundColor,
-    gpxGeoJson,
-    onMapLoad,
-    showGrid = false,
-    isExport = false,
-    lineWidth,
-    elevationData,
-    onViewChange,
-  } = props;
+const PreviewMap = ({
+  center,
+  zoom,
+  selectedStyle,
+  backgroundColor,
+  gpxGeoJson,
+  showGrid = false,
+  lineWidth,
+  elevationData,
+  onViewChange,
+}: PreviewMapProps) => {
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<mapboxgl.Map | null>(null);
@@ -79,7 +73,6 @@ const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
 
     map.on("load", () => {
       isMapReady.current = true;
-      if (onMapLoad) onMapLoad();
     });
 
     // Ajouter les écouteurs d'événements pour le mouvement et le zoom
@@ -101,24 +94,16 @@ const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
 
     mapInstance.current = map;
 
-    if (typeof ref === "function") {
-      ref(map);
-    } else if (ref) {
-      ref.current = map;
-    }
-
     return () => {
       isMapReady.current = false;
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;
-        if (typeof ref === "function") {
-          ref(null);
-        } else if (ref) {
-          ref.current = null;
-        }
       }
     };
+    // La carte n'est créée qu'une seule fois : les changements de style, de
+    // centre et de zoom sont appliqués par les effets ci-dessous.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Gérer les changements de style
@@ -146,8 +131,10 @@ const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
       currentCenter[1] !== center[1] ||
       currentZoom !== zoom
     ) {
-      mapInstance.current.setCenter(center);
-      mapInstance.current.setZoom(zoom);
+      // Centre et zoom en un seul mouvement : en deux temps (setCenter puis
+      // setZoom), Mapbox recentrait d'abord au zoom 1 où la latitude est bridée,
+      // et la carte se retrouvait des centaines de km à côté du tracé.
+      mapInstance.current.jumpTo({ center, zoom });
     }
   }, [center, zoom]);
 
@@ -166,7 +153,6 @@ const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
           map={mapInstance.current}
           gpxGeoJson={gpxGeoJson}
           selectedStyle={selectedStyle}
-          isExport={isExport}
           isMapReady={isMapReady.current}
           lineWidth={lineWidth}
         />
@@ -178,34 +164,30 @@ const PreviewMap = forwardRef<mapboxgl.Map, PreviewMapProps>((props, ref) => {
             id={profileId}
             color={traceColor}
           />
-          {!isExport && (
-            <button
-              onClick={handleDownloadElevationProfile}
-              className="absolute bottom-0 right-0 bg-white bg-opacity-80 p-2 rounded-lg shadow-md text-sm pointer-events-auto"
-              title="Télécharger le profil altimétrique"
+          <button
+            onClick={handleDownloadElevationProfile}
+            className="absolute bottom-0 right-0 bg-white bg-opacity-80 p-2 rounded-lg shadow-md text-sm pointer-events-auto"
+            title="Télécharger le profil altimétrique"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
-            </button>
-          )}
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
+            </svg>
+          </button>
         </div>
       )}
     </div>
   );
-});
-
-PreviewMap.displayName = "PreviewMap";
+};
 
 export default PreviewMap;
